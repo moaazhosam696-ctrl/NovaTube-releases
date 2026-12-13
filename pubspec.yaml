@@ -9,6 +9,9 @@ dependencies:
   flutter_localizations: {sdk: flutter}
   google_sign_in: ^6.2.2
   http: ^1.2.2
+  open_filex: ^4.7.0
+  package_info_plus: ^8.1.0
+  path_provider: ^2.1.4
   shared_preferences: ^2.3.2
   youtube_player_iframe: ^5.2.2
 flutter:

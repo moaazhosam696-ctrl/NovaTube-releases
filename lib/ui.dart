@@ -22,25 +22,29 @@ class Tile extends StatelessWidget {
   final Widget? action;
   const Tile(this.v, {super.key, this.queue = const [], this.action});
   @override
-  Widget build(BuildContext context) => Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => open(context, v, queue),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => open(context, v, queue),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
               child: Stack(fit: StackFit.expand, children: [
+                ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest),
                 Image.network(v.thumb, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.video_library, size: 48)),
                 if (v.duration.isNotEmpty)
-                  PositionedDirectional(end: 8, bottom: 8, child: Container(color: Colors.black87, padding: const EdgeInsets.all(3), child: Text(v.duration, style: const TextStyle(color: Colors.white, fontSize: 12)))),
+                  PositionedDirectional(end: 8, bottom: 8, child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(6)), child: Text(v.duration, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white, fontSize: 12)))),
               ]),
             ),
-            ListTile(
-              title: Text(v.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: Text('${v.by}${v.views.isEmpty ? '' : ' • ${v.views} ${t('مشاهدة', 'views')}'}', maxLines: 1),
-              trailing: action,
-            ),
-          ]),
-        ),
+          ),
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            leading: v.by.isEmpty ? null : CircleAvatar(child: Text(v.by.characters.first)),
+            title: Text(v.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.25)),
+            subtitle: Text('${v.by}${v.views.isEmpty ? '' : ' • ${v.views} ${t('مشاهدة', 'views')}'}', maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: action,
+          ),
+        ]),
       );
 }
 

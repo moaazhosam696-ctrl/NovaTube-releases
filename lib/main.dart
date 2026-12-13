@@ -2,6 +2,8 @@ import 'package:flutter/material.dart' hide Page;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
+import 'shorts.dart';
+import 'update.dart';
 import 'ui.dart';
 
 Future<void> main() async {
@@ -38,6 +40,7 @@ class _RootState extends State<Root> {
     super.initState();
     auth.onCurrentUserChanged.listen((_) { if (mounted) setState(() {}); });
     sign(() => auth.signInSilently());
+    WidgetsBinding.instance.addPostFrameCallback((_) => checkUpdate(context));
   }
 
   Future<void> sign(Future Function() f) async {
@@ -66,7 +69,7 @@ class _RootState extends State<Root> {
     final wide = MediaQuery.sizeOf(context).width >= 800;
     final body = [
       const Home(),
-      Paged(load: (p) => list('search', {'q': '#shorts', 'type': 'video', 'videoDuration': 'short', 'relevanceLanguage': isAr ? 'ar' : 'en'}, p)),
+      const Shorts(),
       const Subs(),
       const Library(),
       const Search(),
@@ -257,6 +260,7 @@ class Settings extends StatelessWidget {
               await prefs.setInt('theme', i);
               settings.value++;
             }),
+          ListTile(leading: const Icon(Icons.system_update), title: Text(t('التحقق من التحديثات', 'Check for updates')), onTap: () => checkUpdate(context, manual: true)),
           ListTile(leading: const Icon(Icons.logout), title: Text(t('تسجيل الخروج', 'Sign out')), onTap: () async {
             await auth.signOut();
             if (context.mounted) Navigator.popUntil(context, (r) => r.isFirst);

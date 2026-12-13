@@ -14,9 +14,10 @@ jobs:
           rm -rf test
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' $M
+          sed -i 's|<application|<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application|' $M
           sed -i 's|android:label="nova_tube"|android:label="NovaTube"|' $M
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --build-number=${{ github.run_number }} --dart-define=UPDATE_REPO=${{ github.repository_owner }}/NovaTube-releases
       - name: Sign APK
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
@@ -26,3 +27,9 @@ jobs:
           grep -i 58f9445cd12a24c21a37d9dee378ea0c9b089252 cert.txt
       - uses: actions/upload-artifact@v4
         with: {name: NovaTube-apk, path: build/app/outputs/flutter-apk/app-release.apk}
+      - name: Publish update
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk NovaTube.apk
+          gh release create v${{ github.run_number }} NovaTube.apk --repo ${{ github.repository_owner }}/NovaTube-releases --title "NovaTube ${{ github.run_number }}" --notes "${{ github.run_number }}" --latest
