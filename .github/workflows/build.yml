@@ -31,5 +31,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::RELEASE_TOKEN secret is missing"; exit 1; fi
           cp build/app/outputs/flutter-apk/app-release.apk NovaTube.apk
           gh release create v${{ github.run_number }} NovaTube.apk --repo ${{ github.repository_owner }}/NovaTube-releases --title "NovaTube ${{ github.run_number }}" --notes "${{ github.run_number }}" --latest
