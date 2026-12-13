@@ -15,8 +15,14 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' $M
           sed -i 's|android:label="nova_tube"|android:label="NovaTube"|' $M
-          mkdir -p ~/.android && cp signing/debug.keystore ~/.android/debug.keystore
           flutter pub get
           flutter build apk --release
+      - name: Sign APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          $SIGNER sign --ks signing/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android $APK
+          $SIGNER verify --print-certs $APK | tee cert.txt
+          grep -i 58f9445cd12a24c21a37d9dee378ea0c9b089252 cert.txt
       - uses: actions/upload-artifact@v4
         with: {name: NovaTube-apk, path: build/app/outputs/flutter-apk/app-release.apk}
